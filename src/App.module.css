@@ -41,6 +41,7 @@
 }
 
 .button-primary {
+  composes: button;
   background: var(--accent);
   color: #fff;
 
@@ -50,6 +51,7 @@
 }
 
 .button-secondary {
+  composes: button;
   background: transparent;
   color: var(--accent);
   border-color: var(--accent-border);

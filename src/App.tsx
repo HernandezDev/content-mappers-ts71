@@ -5,10 +5,10 @@ function App() {
     <main className={styles.appContainer}>
       <h1>Mensaje</h1>
       <div className={styles.actions}>
-        <button type="button" className={`${styles.button} ${styles.buttonPrimary}`}>
+        <button type="button" className={styles.buttonPrimary}>
           Primario
         </button>
-        <button type="button" className={`${styles.button} ${styles.buttonSecondary}`}>
+        <button type="button" className={styles.buttonSecondary}>
           Secundario
         </button>
       </div>
