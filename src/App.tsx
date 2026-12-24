@@ -1,19 +1,43 @@
-import { useState } from 'react'
-import { $api } from './api/client'
+import { useEffect, useState } from 'react'
+import { api, type Pet } from './api/client'
 import styles from './App.module.css'
 
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; pets: Pet[] }
+
 function App() {
-  const pets = $api.useQuery('get', '/pet/findByStatus', {
-    params: { query: { status: 'available' } },
-  })
-  const order = $api.useMutation('post', '/store/order')
+  const [state, setState] = useState<LoadState>({ status: 'loading' })
+  const [buyingId, setBuyingId] = useState<number>()
   const [purchasedIds, setPurchasedIds] = useState<Set<number>>(new Set())
+  const [failedId, setFailedId] = useState<number>()
 
-  const orderPetId = order.variables?.body?.petId
+  useEffect(() => {
+    const controller = new AbortController()
 
-  function buy(petId: number) {
-    order.mutate(
-      {
+    async function loadPets() {
+      try {
+        const { data } = await api.GET('/pet/findByStatus', {
+          params: { query: { status: 'available' } },
+          signal: controller.signal,
+        })
+        setState(data ? { status: 'ready', pets: data } : { status: 'error' })
+      } catch {
+        if (!controller.signal.aborted) setState({ status: 'error' })
+      }
+    }
+
+    loadPets()
+    return () => controller.abort()
+  }, [])
+
+  async function buy(petId: number) {
+    setBuyingId(petId)
+    setFailedId(undefined)
+
+    try {
+      const { error } = await api.POST('/store/order', {
         body: {
           petId,
           quantity: 1,
@@ -21,9 +45,17 @@ function App() {
           status: 'placed',
           complete: false,
         },
-      },
-      { onSuccess: () => setPurchasedIds((ids) => new Set(ids).add(petId)) },
-    )
+      })
+      if (error) {
+        setFailedId(petId)
+      } else {
+        setPurchasedIds((ids) => new Set(ids).add(petId))
+      }
+    } catch {
+      setFailedId(petId)
+    } finally {
+      setBuyingId(undefined)
+    }
   }
 
   return (
@@ -33,21 +65,20 @@ function App() {
         <p>Encuentra a tu nuevo compañero entre las mascotas disponibles.</p>
       </header>
 
-      {pets.isPending && <p className={styles.message}>Cargando mascotas…</p>}
+      {state.status === 'loading' && <p className={styles.message}>Cargando mascotas…</p>}
 
-      {pets.isError && (
+      {state.status === 'error' && (
         <p className={styles.message}>No pudimos cargar las mascotas. Intenta de nuevo más tarde.</p>
       )}
 
-      {pets.isSuccess && pets.data.length === 0 && (
+      {state.status === 'ready' && state.pets.length === 0 && (
         <p className={styles.message}>No hay mascotas disponibles por ahora.</p>
       )}
 
-      {pets.isSuccess && pets.data.length > 0 && (
+      {state.status === 'ready' && state.pets.length > 0 && (
         <ul className={styles.petGrid}>
-          {pets.data.map((pet) => {
+          {state.pets.map((pet) => {
             const petId = pet.id!
-            const isOrderPet = orderPetId === petId
 
             return (
               <li key={petId} className={styles.petCard}>
@@ -70,13 +101,13 @@ function App() {
                   <button
                     type="button"
                     className={styles.buttonPrimary}
-                    disabled={order.isPending}
+                    disabled={buyingId !== undefined}
                     onClick={() => buy(petId)}
                   >
-                    {order.isPending && isOrderPet ? 'Comprando…' : 'Comprar'}
+                    {buyingId === petId ? 'Comprando…' : 'Comprar'}
                   </button>
                 )}
-                {order.isError && isOrderPet && (
+                {failedId === petId && (
                   <p className={styles.purchaseError}>No se pudo completar la compra.</p>
                 )}
               </li>
