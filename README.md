@@ -1,4 +1,4 @@
-# # Content mappers en TypeScript 7.1: CSS Modules y OpenAPI
+# Content mappers en TypeScript 7.1: CSS Modules y OpenAPI
 
 **TypeScript ahora entiende archivos que no son TypeScript.**
 
