@@ -28,18 +28,19 @@ function App() {
   useEffect(() => {
     const controller = new AbortController()
 
-    api
-      .GET('/pet/findByStatus', {
-        params: { query: { status: 'available' } },
-        signal: controller.signal,
-      })
-      .then(({ data }) => {
+    async function loadPets() {
+      try {
+        const { data } = await api.GET('/pet/findByStatus', {
+          params: { query: { status: 'available' } },
+          signal: controller.signal,
+        })
         setState(data ? { status: 'ready', pets: cleanPets(data) } : { status: 'error' })
-      })
-      .catch(() => {
+      } catch {
         if (!controller.signal.aborted) setState({ status: 'error' })
-      })
+      }
+    }
 
+    loadPets()
     return () => controller.abort()
   }, [])
 
@@ -50,8 +51,8 @@ function App() {
     setBuyingId(petId)
     setFailedId(undefined)
 
-    const { error } = await api
-      .POST('/store/order', {
+    try {
+      const { error } = await api.POST('/store/order', {
         body: {
           petId,
           quantity: 1,
@@ -60,13 +61,15 @@ function App() {
           complete: false,
         },
       })
-      .catch(() => ({ error: true }))
-
-    setBuyingId(undefined)
-    if (error) {
+      if (error) {
+        setFailedId(petId)
+      } else {
+        setPurchasedIds((ids) => new Set(ids).add(petId))
+      }
+    } catch {
       setFailedId(petId)
-    } else {
-      setPurchasedIds((ids) => new Set(ids).add(petId))
+    } finally {
+      setBuyingId(undefined)
     }
   }
 
