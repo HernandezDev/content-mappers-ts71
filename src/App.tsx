@@ -7,6 +7,12 @@ type LoadState =
   | { status: 'error' }
   | { status: 'ready'; pets: Pet[] }
 
+type PetWithId = Pet & { id: number }
+
+function hasId(pet: Pet): pet is PetWithId {
+  return pet.id !== undefined
+}
+
 function App() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [buyingId, setBuyingId] = useState<number>()
@@ -77,42 +83,38 @@ function App() {
 
       {state.status === 'ready' && state.pets.length > 0 && (
         <ul className={styles.petGrid}>
-          {state.pets.map((pet) => {
-            const petId = pet.id!
+          {state.pets.filter(hasId).map((pet) => (
+            <li key={pet.id} className={styles.petCard}>
+              <img className={styles.petPhoto} src={pet.photoUrls[0]} alt={pet.name} />
+              <h2 className={styles.petName}>{pet.name}</h2>
+              {pet.category?.name && <p className={styles.petCategory}>{pet.category.name}</p>}
+              {pet.tags && pet.tags.length > 0 && (
+                <ul className={styles.petTags}>
+                  {pet.tags.map((tag, index) => (
+                    <li key={tag.id ?? index} className={styles.petTag}>
+                      {tag.name}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-            return (
-              <li key={petId} className={styles.petCard}>
-                <img className={styles.petPhoto} src={pet.photoUrls[0]} alt={pet.name} />
-                <h2 className={styles.petName}>{pet.name}</h2>
-                {pet.category?.name && <p className={styles.petCategory}>{pet.category.name}</p>}
-                {pet.tags && pet.tags.length > 0 && (
-                  <ul className={styles.petTags}>
-                    {pet.tags.map((tag, index) => (
-                      <li key={tag.id ?? index} className={styles.petTag}>
-                        {tag.name}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {purchasedIds.has(petId) ? (
-                  <p className={styles.purchased}>¡Es tuya! Pedido registrado.</p>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.buttonPrimary}
-                    disabled={buyingId !== undefined}
-                    onClick={() => buy(petId)}
-                  >
-                    {buyingId === petId ? 'Comprando…' : 'Comprar'}
-                  </button>
-                )}
-                {failedId === petId && (
-                  <p className={styles.purchaseError}>No se pudo completar la compra.</p>
-                )}
-              </li>
-            )
-          })}
+              {purchasedIds.has(pet.id) ? (
+                <p className={styles.purchased}>¡Es tuya! Pedido registrado.</p>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.buttonPrimary}
+                  disabled={buyingId !== undefined}
+                  onClick={() => buy(pet.id)}
+                >
+                  {buyingId === pet.id ? 'Comprando…' : 'Comprar'}
+                </button>
+              )}
+              {failedId === pet.id && (
+                <p className={styles.purchaseError}>No se pudo completar la compra.</p>
+              )}
+            </li>
+          ))}
         </ul>
       )}
     </main>
