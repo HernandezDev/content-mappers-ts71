@@ -10,11 +10,102 @@
   box-sizing: border-box;
 }
 
-.actions {
+.header {
+  padding: 48px 16px 24px;
+
+  & h1 {
+    color: var(--text-h);
+    font-family: var(--heading);
+    margin: 0 0 8px;
+  }
+
+  & p {
+    margin: 0;
+  }
+}
+
+.message {
+  padding: 32px 16px;
+}
+
+.pet-grid {
+  list-style: none;
+  margin: 0;
+  padding: 16px 16px 48px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.pet-card {
   display: flex;
-  gap: 12px;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: var(--shadow);
+  }
+
+  & button {
+    margin-top: auto;
+    width: 100%;
+  }
+}
+
+.pet-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--accent-bg);
+}
+
+.pet-name {
+  color: var(--text-h);
+  font-size: 20px;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.pet-category {
+  margin: 0;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.pet-tags {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pet-tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--code-bg);
+}
+
+.purchased {
+  margin: auto 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.purchase-error {
+  margin: 0;
+  font-size: 14px;
+  color: #c0362c;
 }
 
 .button {
